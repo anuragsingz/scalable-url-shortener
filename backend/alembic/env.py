@@ -22,8 +22,13 @@ target_metadata = Base.metadata
 
 
 def get_database_url() -> str:
-    """Resolve DB URL from env / settings so alembic.ini holds no secrets."""
-    return os.environ.get("DATABASE_URL") or get_settings().database_url
+    """Resolve DB URL from env / settings and normalize scheme for psycopg v3."""
+    url = (os.environ.get("DATABASE_URL") or get_settings().database_url).strip()
+    if url.startswith("postgres://"):
+        return url.replace("postgres://", "postgresql+psycopg://", 1)
+    if url.startswith("postgresql://") and "+psycopg" not in url:
+        return url.replace("postgresql://", "postgresql+psycopg://", 1)
+    return url
 
 
 def run_migrations_offline() -> None:
