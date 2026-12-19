@@ -1,0 +1,42 @@
+services:
+  - type: web
+    name: sniplink-api
+    runtime: docker
+    rootDir: backend
+    plan: free
+    healthCheckPath: /health
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: VISITOR_HASH_SECRET
+        generateValue: true
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
+      - key: REDIRECT_STATUS_CODE
+        value: "302"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sniplink-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: redis
+          name: sniplink-redis
+          property: connectionString
+      - key: BASE_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: redis
+    name: sniplink-redis
+    plan: free
+    maxmemoryPolicy: allkeys-lru
+
+databases:
+  - name: sniplink-db
+    plan: free
+    databaseName: sniplink
+    user: sniplink
